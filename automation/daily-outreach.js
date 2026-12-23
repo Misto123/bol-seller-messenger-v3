@@ -381,11 +381,11 @@ async function runDailyOutreach() {
         if (dailyQuota <= 0) break;
 
         const keyword = await pickKeyword();
-        // Rotate template per profile: 20 profiles / 10 templates = max 2 uses of the same template per day
-        const templateIndex = (dayIdx + p) % MESSAGE_TEMPLATES.length;
-        const selectedTemplate = MESSAGE_TEMPLATES[templateIndex];
+        // Rotate template start per profile; API cycles templates per message so
+        // each message uses a different one and no template exceeds ~2/day.
+        const templateOffset = (dayIdx + p) % MESSAGE_TEMPLATES.length;
 
-        log(`[Pass ${pass}][Profile ${profileId}] keyword: "${keyword}" template: ${templateIndex + 1}/10 (up to ${dailyQuota} msgs)`);
+        log(`[Pass ${pass}][Profile ${profileId}] keyword: "${keyword}" template offset: ${templateOffset + 1}/10 (up to ${dailyQuota} msgs)`);
 
         const payload = {
           ...CAMPAIGN,
@@ -393,7 +393,7 @@ async function runDailyOutreach() {
           messagesPerKeyword: dailyQuota,
           profileId,
           subject: SUBJECT,
-          messageTemplates: [{ enabled: true, content: selectedTemplate }],
+          templateOffset,
         };
 
         log(`Calling /api/run for ${profileId}...`);

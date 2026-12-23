@@ -20,7 +20,8 @@ export async function POST(request: NextRequest) {
       cooldownMinutes = 5,
       sponsoredOnly = false,
       messageSpreadMinutes = 3,
-      profileId = 'k1fgmwtq'
+      profileId = 'k1fgmwtq',
+      templateOffset = 0
     } = body;
 
     // Helper function to pick random item from array
@@ -132,6 +133,10 @@ export async function POST(request: NextRequest) {
             await logFailure(keyword, 'No enabled message templates configured');
             continue;
           }
+          const enabledTemplateContents = enabledTemplates.map((t: any) => t.content);
+          let templateCursor = Number.isFinite(Number(templateOffset))
+            ? Math.max(0, Math.floor(Number(templateOffset)))
+            : 0;
 
           // Process each seller until we reach target count of SENT messages
           for (const seller of sellers) {
@@ -142,7 +147,7 @@ export async function POST(request: NextRequest) {
             }
 
             // Randomly select sender details for this message
-            const template = pickRandom(enabledTemplates.map((t: any) => t.content)) || 'Hello {{sellerName}}, interested in {{productTitle}}';
+            const template = enabledTemplateContents[templateCursor++ % enabledTemplateContents.length] || 'Hello {{sellerName}}, interested in {{productTitle}}';
             const senderName = pickRandom(senderNames) || 'Unknown';
             const senderEmail = pickRandom(senderEmails) || 'noreply@example.com';
             const senderPhone = senderPhones.length > 0 ? pickRandom(senderPhones) : generateRandomPhone();
