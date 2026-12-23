@@ -50,9 +50,9 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
-    // Profile rate limit: max 3 messages per profile per 48 hours
+    // Profile rate limit: 20 messages per profile per 48 hours (daily 20/day cap is the real brake)
     const sentLast48h = await countSendsForProfile(profileId, 48);
-    const maxPerProfile48h = 3;
+    const maxPerProfile48h = 20;
     if (sentLast48h >= maxPerProfile48h) {
       console.log(`[API] Profile ${profileId} limit reached: ${sentLast48h} sends in last 48h`);
       return NextResponse.json({
